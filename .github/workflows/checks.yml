@@ -21,3 +21,4 @@ jobs:
           lua5.4 tests/shared_test.lua
           python3 tests/discovery_test.py
           python3 tests/offline_warning_test.py
+          python3 tests/replug_test.py

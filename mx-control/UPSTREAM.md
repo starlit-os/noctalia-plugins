@@ -16,7 +16,7 @@ SHA-256 of the copied files. `mxctl.py` differs from upstream by the changes bel
 the other two are byte-identical:
 
 ```
-40f4fe72eb5c448c08785d329c98c7774b8ca859b123431cf080db204d1a64f9  backend/mxctl.py
+35adfb54bda0ccb4a97e33a73e4494bfd0c5500d9fe8941d8473cf46e64d6bba  backend/mxctl.py
 6f14325f8710bb185adf19712d0acfb7dc2440ea58bbe8c793fcbdd02467a767  backend/mxactions.py
 f22cb52bb21e399e40f13fd00f38f661252dd9759013d82b89e03277bfaa3157  backend/mxpointer.py
 ```
@@ -29,7 +29,7 @@ isn't installed on the system.
 Everything outside `backend/`: the Noctalia service, bar widget and panel (`*.luau`),
 the manifest and translations. The upstream QML/JS UI is not used.
 
-## Local change in `mxctl.py`
+## Local changes in `mxctl.py`
 
 `reapply_saved()` writes the saved Solaar settings back when a device resets (power
 switch, battery swap). The Solaar app does this on device activation; `serve` did not, so
@@ -38,6 +38,17 @@ without the app running a mouse fell back to its default DPI. `serve` checks eve
 Solaar's "LED Control" switch (`rgb_control`, `led_control`): turning it on hands the
 lighting to the host, which `serve` never paints, so a keyboard went dark after every
 reconnect. Re-apply this change when copying a newer upstream `mxctl.py`.
+
+`prune_dead()` checks that a receiver or device is still open on the node at its path. It
+used to check only that the path exists. A receiver that is plugged back in can get a
+hidraw number the old one had, so the old one was kept, and it shared a file descriptor
+number with the new one: devices were listed twice, offline and without settings, until
+the helper restarted. Re-apply this one too.
+
+`refresh_one_device()` keeps other devices that have no settings yet. It dropped them, so
+when a mouse came back before a sleeping keyboard, the keyboard was never read again and
+stayed without settings until a refresh. Re-apply this one too. `tests/replug_test.py`
+covers both.
 
 ## Pending upstream backports
 
@@ -63,6 +74,6 @@ The base stays at `0968d77`. Drop each backport when the copied revision include
 
 ## Updating
 
-Copy the three files from a newer upstream commit, re-apply the reset fix and any
+Copy the three files from a newer upstream commit, re-apply the local changes and any
 backports still missing from that commit, update the table and hashes above,
 then re-check the `status.json` shape and command ops against `shared.luau`.
