@@ -1,0 +1,40 @@
+#!/usr/bin/env python3
+"""Write catalog.toml, the list Noctalia reads, from each plugin's plugin.toml.
+
+usage: tools/catalog [--check]
+"""
+import json
+import pathlib
+import sys
+import time
+import tomllib
+
+root = pathlib.Path(__file__).resolve().parent.parent
+catalog = root / "catalog.toml"
+keys = ("author", "license", "icon", "description", "plugin_api", "tags")
+old = {}
+if catalog.exists():
+    old = {row["id"]: row for row in tomllib.loads(catalog.read_text()).get("plugin", [])}
+
+text = "# Written by tools/catalog. Don't edit it by hand.\n"
+for manifest in sorted(root.glob("*/plugin.toml")):
+    plugin = tomllib.loads(manifest.read_text())
+    if plugin["id"].split("/")[1] != manifest.parent.name:
+        sys.exit(f"{manifest.parent.name}/ has to be named after the id {plugin['id']}")
+    before = old.get(plugin["id"], {})
+    now = int(time.time())
+    row = {
+        "id": plugin["id"],
+        "name": plugin["name"],
+        "version": plugin["version"],
+        "updated_at": before["updated_at"] if before.get("version") == plugin["version"] else now,
+        "added_at": before.get("added_at", now),
+    } | {key: plugin[key] for key in keys if key in plugin}
+    # TOML takes JSON's strings, numbers and lists as they are.
+    text += "\n[[plugin]]\n" + "".join(f"{key} = {json.dumps(value)}\n" for key, value in row.items())
+
+if "--check" in sys.argv:
+    if not catalog.exists() or catalog.read_text() != text:
+        sys.exit("catalog.toml is out of date; run tools/catalog")
+else:
+    catalog.write_text(text)
