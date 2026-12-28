@@ -23,6 +23,9 @@ f22cb52bb21e399e40f13fd00f38f661252dd9759013d82b89e03277bfaa3157  backend/mxpoin
 
 ## What is new here
 
+`backend/run` is not from upstream. It starts the helper, inside Solaar's Flatpak if Solaar
+isn't installed on the system.
+
 Everything outside `backend/`: the Noctalia service, bar widget and panel (`*.luau`),
 the manifest and translations. The upstream QML/JS UI is not used.
 

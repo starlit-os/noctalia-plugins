@@ -22,7 +22,9 @@ and the Noctalia widget, panel and service are new.
 - `solaar` provides the HID++ libraries the helper imports, and the udev rules that open
   `/dev/hidraw*` to your user (`sudo pacman -S solaar` on Arch). Turn the device off and on
   once after installing it so the rules apply. Without Solaar the plugin only shows
-  devices and battery.
+  devices and battery. Solaar's Flatpak (`io.github.pwr_solaar.solaar`) works too, but it can't
+  install the udev rules, so those have to come from somewhere else. Profiles and shortcuts are
+  then saved in the Flatpak's own folder, `~/.var/app/io.github.pwr_solaar.solaar/config/`.
 - `hyprctl` lists open windows for per-app shortcuts. Shortcuts and pointer acceleration
   are applied through Hyprland, so they need a Hyprland session; every hardware setting
   works on any compositor.

@@ -10,7 +10,7 @@ local SUPERVISE_EVERY_TICKS = 10
 -- Shared state outlives a reload, so a stored command must not be written twice.
 local COMMAND_MAX_AGE_MS = 5000
 
-local helper = (noctalia.pluginDir() or ".") .. "/backend/mxctl.py"
+local helper = (noctalia.pluginDir() or ".") .. "/backend/run"
 -- Only ever the path `runtime-dir` prints, the one serve uses; nil until then,
 -- so nothing is read or written at a guessed path. See UPSTREAM.md for the name.
 local runtimeDir = nil
@@ -59,7 +59,7 @@ end
 
 local function startHelper()
 	-- runtime-dir creates the 0700 directory and drops stale commands first.
-	noctalia.runAsync({ "python3", helper, "runtime-dir" }, function(result)
+	noctalia.runAsync({ "sh", helper, "runtime-dir" }, function(result)
 		if result.exitCode ~= 0 then
 			noctalia.log("mx-control: runtime-dir failed: " .. tostring(result.stderr))
 			return
@@ -67,7 +67,7 @@ local function startHelper()
 		runtimeDir = shared.runtimeDirFrom(result.stdout, runtimeDir)
 		-- Detached: serve outlives runAsync's 60 s cap. A second copy exits on
 		-- the helper's lock, so an extra launch is harmless.
-		noctalia.runAsync({ "python3", helper, "serve" })
+		noctalia.runAsync({ "sh", helper, "serve" })
 	end, 10000)
 end
 

@@ -1,0 +1,16 @@
+#!/bin/sh
+# Runs mxctl.py where Solaar's libraries are: on the system, or in Solaar's Flatpak.
+# Without either, the panel still shows the devices and their batteries.
+here=$(dirname "$(readlink -f "$0")")
+app=io.github.pwr_solaar.solaar
+find_solaar='import importlib.util, sys; sys.exit(importlib.util.find_spec("logitech_receiver") is None)'
+if ! python3 -c "$find_solaar" 2> /dev/null && flatpak info "$app" > /dev/null 2>&1; then
+    # A Flatpak has its own /usr and sees the system's under /run/host.
+    case $here in
+        /usr/*) access=host-os:ro inside=/run/host$here ;;
+        *) access=$here:ro inside=$here ;;
+    esac
+    exec flatpak run --command=python3 --filesystem="$access" \
+        --filesystem=xdg-run/omarchy-mx:create "$app" "$inside/mxctl.py" "$@"
+fi
+exec python3 "$here/mxctl.py" "$@"
