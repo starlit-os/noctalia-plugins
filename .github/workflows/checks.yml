@@ -22,3 +22,4 @@ jobs:
           python3 tests/discovery_test.py
           python3 tests/offline_warning_test.py
           python3 tests/replug_test.py
+          python3 tests/reuse_test.py
