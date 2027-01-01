@@ -8,7 +8,7 @@ plugin is that helper, and it is his. Local changes are listed below.
 | | |
 |---|---|
 | Upstream | https://github.com/zachwilke/omarchy-mxcontrol |
-| Copied at | `0968d77`, 2026-09-08 (v1.6.0) |
+| Copied at | `e62d761`, 2026-12-31 (after v1.6.0) |
 | Licence | GPL-2.0-or-later, see `LICENSE` |
 | Files | `mxctl.py`, `mxactions.py`, `mxpointer.py` |
 
@@ -16,7 +16,7 @@ SHA-256 of the copied files. `mxctl.py` differs from upstream by the changes bel
 the other two are byte-identical:
 
 ```
-35adfb54bda0ccb4a97e33a73e4494bfd0c5500d9fe8941d8473cf46e64d6bba  backend/mxctl.py
+6b876323d4ebbe89071d4a0e4733079dd74e4483b34a5357c89e7adb50a87c99  backend/mxctl.py
 6f14325f8710bb185adf19712d0acfb7dc2440ea58bbe8c793fcbdd02467a767  backend/mxactions.py
 f22cb52bb21e399e40f13fd00f38f661252dd9759013d82b89e03277bfaa3157  backend/mxpointer.py
 ```
@@ -39,20 +39,9 @@ Solaar's "LED Control" switch (`rgb_control`, `led_control`): turning it on hand
 lighting to the host, which `serve` never paints, so a keyboard went dark after every
 reconnect. Re-apply this change when copying a newer upstream `mxctl.py`.
 
-`prune_dead()` checks that a receiver or device is still open on the node at its path. It
-used to check only that the path exists. A receiver that is plugged back in can get a
-hidraw number the old one had, so the old one was kept, and it shared a file descriptor
-number with the new one: devices were listed twice, offline and without settings, until
-the helper restarted. Re-apply this one too.
-
-`refresh_one_device()` keeps other devices that have no settings yet. It dropped them, so
-when a mouse came back before a sleeping keyboard, the keyboard was never read again and
-stayed without settings until a refresh. Re-apply this one too. `tests/replug_test.py`
-covers both.
-
 ## Pending upstream backports
 
-The base stays at `0968d77`. Drop each backport when the copied revision includes it.
+Drop each backport when the copied revision includes it.
 
 - [#16](https://github.com/zachwilke/omarchy-mxcontrol/pull/16/commits/7432d3e12e769e028eb08e58825cef142df86678)
   by JonathanPitre retries missing settings after 2 seconds and treats a sleeping
