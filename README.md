@@ -6,7 +6,7 @@ we need.
 
 | Plugin | From | What is different here |
 | --- | --- | --- |
-| [`mx-control`](mx-control) | [gamaraan/noctalia-mxcontrol](https://github.com/gamaraan/noctalia-mxcontrol) | Fixes from its open pull requests [#8](https://github.com/gamaraan/noctalia-mxcontrol/pull/8) and [#10](https://github.com/gamaraan/noctalia-mxcontrol/pull/10), and it works with Solaar's Flatpak |
+| [`mx-control`](mx-control) | [gamaraan/noctalia-mxcontrol](https://github.com/gamaraan/noctalia-mxcontrol) | Version 0.2.6 from [community-plugins](https://github.com/noctalia-dev/community-plugins/tree/main/mx-control), which its own repository does not have yet, fixes from its open pull requests [#8](https://github.com/gamaraan/noctalia-mxcontrol/pull/8) and [#10](https://github.com/gamaraan/noctalia-mxcontrol/pull/10), and it works with Solaar's Flatpak |
 
 ## Use it
 

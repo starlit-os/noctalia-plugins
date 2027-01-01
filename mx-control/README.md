@@ -40,6 +40,17 @@ panel, right click reads the device again. The panel also opens with:
 
 ```sh
 noctalia msg panel-toggle gamaraan/mx-control:panel
+noctalia msg panel-toggle gamaraan/mx-control:panel keyboard
+```
+
+The optional context `mouse`, `keyboard` or a device id opens the panel on that device;
+without one it keeps the last selection. To make a capsule with `device = "keyboard"` open
+the keyboard, give that widget instance its own click action in `settings.toml`:
+
+```toml
+[widget.mx_keyboard.actions]
+left = "panel-toggle gamaraan/mx-control:panel keyboard"
+right = "plugin gamaraan/mx-control:service all refresh"
 ```
 
 The panel has five tabs:
@@ -65,6 +76,7 @@ special code for still get a control.
 | Setting | Type | Default | Description |
 | --- | --- | --- | --- |
 | `show_value` | `bool` | `true` | Show the lowest device's battery percentage next to the icon in the bar. |
+| `device` | `select` | `lowest` | Which device the capsule shows: `lowest` (lowest battery of all devices), `mouse` or `keyboard`. |
 
 ## IPC
 
