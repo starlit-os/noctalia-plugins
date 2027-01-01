@@ -16,7 +16,7 @@ SHA-256 of the copied files. `mxctl.py` differs from upstream by the changes bel
 the other two are byte-identical:
 
 ```
-6b876323d4ebbe89071d4a0e4733079dd74e4483b34a5357c89e7adb50a87c99  backend/mxctl.py
+b1cffe8de93b77f58c7f38729c9f195af57b223f1b1b368bb101f28f79d2f97d  backend/mxctl.py
 6f14325f8710bb185adf19712d0acfb7dc2440ea58bbe8c793fcbdd02467a767  backend/mxactions.py
 f22cb52bb21e399e40f13fd00f38f661252dd9759013d82b89e03277bfaa3157  backend/mxpointer.py
 ```
@@ -38,6 +38,28 @@ without the app running a mouse fell back to its default DPI. `serve` checks eve
 Solaar's "LED Control" switch (`rgb_control`, `led_control`): turning it on hands the
 lighting to the host, which `serve` never paints, so a keyboard went dark after every
 reconnect. Re-apply this change when copying a newer upstream `mxctl.py`.
+
+`refresh_batteries()` skipped every device whose Solaar `online` flag was false and never
+retried one whose battery read had failed. A keyboard that was asleep when `serve` first
+read it (an MX Mechanical on Bolt does this) kept `battery: null` until the helper
+restarted, because no kernel `hidpp_battery` node covers it either. Such a device is now
+pinged and read again. The HID++ battery read also no longer runs every `HEARTBEAT_SEC`:
+it runs when the reset check (which already pings every device) sees a device come back
+online, and otherwise every `BATTERY_POLL_SEC` (10 min). Re-apply this change too.
+
+A device that answers pings but whose battery is still unknown is retried every
+`MISSING_BATTERY_RETRY_SEC` (30 s). If Solaar first probed it while it slept, its
+cached feature table stays empty and `battery()` keeps returning `None` although the
+device is awake; `refresh_batteries()` then rebuilds that table once and reads again.
+Re-apply this change too.
+
+The cached table can also hold a wrong index: an MX Mechanical had UNIFIED BATTERY cached
+at the DEVICE FW VERSION index, so the firmware type byte read as 1%. Before each battery
+read, `check_battery_index()` asks the device for the battery feature's index (one ROOT
+request) and rebuilds the table if it differs. Re-apply this change too.
+
+The battery changes come from version 0.2.6 in
+[community-plugins#1826](https://github.com/noctalia-dev/community-plugins/pull/1826), by JanB97.
 
 ## Pending upstream backports
 
